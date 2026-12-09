@@ -285,10 +285,8 @@ const CONFIG = {
   nome: "Padaria Nova Esperança",
   slogan: "Bolos de pote, pudins e trufas – faça seu pedido online 🍫",
 
-  // 🔒 O número do WhatsApp NÃO fica neste arquivo (o repositório é público).
-  // Ele fica guardado como segredo no servidor de pedidos (veja o README.md).
-  // Aqui vai só o endereço desse servidor, ex.: "https://pedidos-padaria.SEU-USUARIO.workers.dev"
-  apiPedido: "",
+  // WhatsApp que recebe os pedidos: 55 + DDD + número, só dígitos (ex.: 5535999999999)
+  whatsapp: "553597086639",
 
   enderecoLoja: "Rua Miguel Dias Vilela, 146 – Dr. Luiz Renno Mendes, Santa Rita do Sapucaí/MG – CEP 37539-266",
   horario: "",                      // ex.: "Seg a Sáb: 8h às 18h" (vazio = não mostra)
@@ -556,31 +554,12 @@ function buildMessage(){
   return L.join("\n");
 }
 
-let enviando = false;
-async function enviar(){
-  if(enviando || qtyTotal()===0) return;
+function enviar(){
+  if(qtyTotal()===0) return;
   if(!validate()) return;
-  if(!CONFIG.apiPedido){ toast("Pedidos online indisponíveis no momento. Fale conosco no balcão."); return; }
   saveForm();
-  enviando = true;
-  const btn = $("#send"), label = btn.innerHTML;
-  btn.disabled = true; btn.textContent = "Abrindo WhatsApp…";
-  // abre a aba já no clique (evita bloqueio de pop-up no celular) e preenche o endereço depois
-  const win = window.open("", "_blank");
-  try{
-    const r = await fetch(CONFIG.apiPedido, {
-      method: "POST", headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({ mensagem: buildMessage() })
-    });
-    const d = await r.json();
-    if(!r.ok || !d.url) throw new Error(d.erro || "falha");
-    if(win && !win.closed) win.location.href = d.url; else window.location.href = d.url;
-  }catch(err){
-    if(win && !win.closed) win.close();
-    toast("Não foi possível enviar agora. Tente de novo.");
-  }finally{
-    enviando = false; btn.innerHTML = label; renderSummary();
-  }
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage())}`;
+  window.open(url, "_blank", "noopener");
 }
 
 /* ---------- Eventos ---------- */
