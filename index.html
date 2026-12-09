@@ -49,6 +49,7 @@
   /* ---------- Produtos ---------- */
   main{max-width:1000px;margin:-30px auto 0;padding:0 16px 120px;position:relative;z-index:2}
   .section-title{font-family:'Fraunces',serif;font-size:24px;margin:0 4px 14px}
+  .catalog-section + .catalog-section{margin-top:30px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
   .product{
     background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;
@@ -174,8 +175,7 @@
 </header>
 
 <main>
-  <h2 class="section-title">Nossos produtos</h2>
-  <div class="grid" id="grid"></div>
+  <div id="catalog"></div>
 </main>
 
 <footer id="footer"></footer>
@@ -283,25 +283,31 @@
    ===================================================================== */
 const CONFIG = {
   nome: "Padaria Nova Esperança",
-  slogan: "Fresquinho todo dia, do forno pra sua mesa 🥖",
-  whatsapp: "5511999999999",        // DDI + DDD + número, só dígitos (ex.: 55 11 98888-7777)
-  enderecoLoja: "Rua das Flores, 123 – Centro",
-  horario: "Seg a Sáb: 6h às 19h · Dom: 6h às 12h",
-  tempoEntrega: "40 a 60 min",
-  taxaEntrega: 6.00,                // valor da entrega via motoboy
-  entregaGratisAcima: 60.00,        // frete grátis a partir deste subtotal (0 = desativado)
-  pedidoMinimoEntrega: 20.00,       // pedido mínimo para entrega (0 = sem mínimo)
+  slogan: "Bolos de pote, pudins e trufas – faça seu pedido online 🍫",
+
+  // 🔒 O número do WhatsApp NÃO fica neste arquivo (o repositório é público).
+  // Ele fica guardado como segredo no servidor de pedidos (veja o README.md).
+  // Aqui vai só o endereço desse servidor, ex.: "https://pedidos-padaria.SEU-USUARIO.workers.dev"
+  apiPedido: "",
+
+  enderecoLoja: "Rua Miguel Dias Vilela, 146 – Dr. Luiz Renno Mendes, Santa Rita do Sapucaí/MG – CEP 37539-266",
+  horario: "",                      // ex.: "Seg a Sáb: 8h às 18h" (vazio = não mostra)
+  tempoEntrega: "",                 // ex.: "40 a 60 min"      (vazio = não mostra)
+  taxaEntrega: 10.00,               // valor da entrega via motoboy
+  entregaGratisAcima: 0,            // frete grátis a partir deste subtotal (0 = desativado)
+  pedidoMinimoEntrega: 0,           // pedido mínimo para entrega (0 = sem mínimo)
 
   // Produtos: troque nomes, descrições e preços. 'emoji' é usado quando não há 'imagem'.
-  // Para usar foto: coloque o arquivo na pasta 'img' e escreva  imagem: "img/pao.jpg"
+  // Para usar foto: coloque o arquivo na pasta 'img' e escreva  imagem: "img/bolo.jpg"
   produtos: [
-    { id: "pao-frances",   nome: "Pão francês",        descricao: "Casquinha crocante, miolo macio. Preço por unidade.", preco: 0.90,  unidade: "un",     emoji: "🥖", imagem: "" },
-    { id: "pao-queijo",    nome: "Pão de queijo",      descricao: "Pacote com 500 g, saído do forno.",                  preco: 18.00, unidade: "pacote", emoji: "🧀", imagem: "" },
-    { id: "croissant",     nome: "Croissant",          descricao: "Folhado e amanteigado.",                              preco: 7.50,  unidade: "un",     emoji: "🥐", imagem: "" },
-    { id: "bolo-cenoura",  nome: "Bolo de cenoura",    descricao: "Com cobertura de chocolate. Fatia generosa.",         preco: 8.00,  unidade: "fatia",  emoji: "🍰", imagem: "" },
-    { id: "sonho",         nome: "Sonho de creme",     descricao: "Recheado com creme de baunilha.",                     preco: 6.50,  unidade: "un",     emoji: "🍩", imagem: "" },
-    { id: "pao-forma",     nome: "Pão de forma caseiro", descricao: "Macio, ideal para o café da manhã.",                preco: 14.00, unidade: "un",     emoji: "🍞", imagem: "" },
-    { id: "cafe",          nome: "Café coado",         descricao: "Copo de 300 ml, fresquinho.",                         preco: 5.00,  unidade: "copo",   emoji: "☕", imagem: "" }
+    { id: "bolo-leite-po",     categoria: "Bolos de pote", nome: "Bolo de pote – leite em pó",   descricao: "Pote de 250 ml com bolo e recheio cremoso de leite em pó.",   preco: 8.00, unidade: "pote", emoji: "🍰", imagem: "" },
+    { id: "bolo-achocolatado", categoria: "Bolos de pote", nome: "Bolo de pote – achocolatado",  descricao: "Pote de 250 ml com bolo e recheio cremoso de achocolatado.",  preco: 8.00, unidade: "pote", emoji: "🍫", imagem: "" },
+    { id: "pudim",             categoria: "Pudim",         nome: "Pudim com calda de caramelo",  descricao: "Pudim cremoso no pote de 250 ml, com calda de caramelo.",     preco: 5.00, unidade: "pote", emoji: "🍮", imagem: "" },
+    { id: "trufa-leite-po",    categoria: "Trufas",        nome: "Trufa – leite em pó",          descricao: "Casca de chocolate com recheio de leite em pó.",              preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "" },
+    { id: "trufa-chocolate",   categoria: "Trufas",        nome: "Trufa – chocolate",            descricao: "Casca de chocolate com recheio de chocolate.",                preco: 3.00, unidade: "un",   emoji: "🍫", imagem: "" },
+    { id: "trufa-morango",     categoria: "Trufas",        nome: "Trufa – morango",              descricao: "Casca de chocolate com recheio de morango.",                  preco: 3.00, unidade: "un",   emoji: "🍓", imagem: "" },
+    { id: "trufa-maracuja",    categoria: "Trufas",        nome: "Trufa – maracujá",             descricao: "Casca de chocolate com recheio de maracujá.",                 preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "" },
+    { id: "trufa-limao",       categoria: "Trufas",        nome: "Trufa – limão",                descricao: "Casca de chocolate com recheio de limão.",                    preco: 3.00, unidade: "un",   emoji: "🍋", imagem: "" }
   ]
 };
 /* ===================================================================== */
@@ -334,11 +340,13 @@ function initShop(){
   document.title = CONFIG.nome + " – Peça online";
   $("#shopName").textContent = CONFIG.nome;
   $("#shopTagline").textContent = CONFIG.slogan;
-  const chips = [ "🕒 " + CONFIG.horario, "🛵 Entrega em " + CONFIG.tempoEntrega ];
+  const chips = [];
+  if(CONFIG.horario) chips.push("🕒 " + CONFIG.horario);
+  if(CONFIG.tempoEntrega) chips.push("🛵 Entrega em " + CONFIG.tempoEntrega);
   $("#shopChips").innerHTML = "";
   chips.forEach(t => { const s=document.createElement("span"); s.className="chip"; s.textContent=t; $("#shopChips").appendChild(s); });
   $("#footer").textContent = "📍 " + CONFIG.enderecoLoja;
-  $("#pickupInfo").textContent = "Retire em: " + CONFIG.enderecoLoja + " · " + CONFIG.horario;
+  $("#pickupInfo").textContent = "Retire em: " + CONFIG.enderecoLoja + (CONFIG.horario ? " · " + CONFIG.horario : "");
   $("#entregaSmall").textContent = CONFIG.taxaEntrega>0 ? "Motoboy · " + brl(CONFIG.taxaEntrega) : "Motoboy · Grátis";
 }
 
@@ -346,8 +354,8 @@ function initShop(){
 function thumbHTML(p){
   return p.imagem ? `<img src="${p.imagem}" alt="${p.nome}" loading="lazy">` : p.emoji;
 }
-function renderGrid(){
-  $("#grid").innerHTML = CONFIG.produtos.map(p => `
+function cardHTML(p){
+  return `
     <article class="product">
       <div class="thumb">${thumbHTML(p)}</div>
       <div class="p-body">
@@ -358,7 +366,16 @@ function renderGrid(){
           <div data-ctrl="${p.id}"></div>
         </div>
       </div>
-    </article>`).join("");
+    </article>`;
+}
+function renderGrid(){
+  const cats = [];
+  CONFIG.produtos.forEach(p => { const c = p.categoria || "Produtos"; if(!cats.includes(c)) cats.push(c); });
+  $("#catalog").innerHTML = cats.map(c => `
+    <section class="catalog-section">
+      <h2 class="section-title">${c}</h2>
+      <div class="grid">${CONFIG.produtos.filter(p => (p.categoria||"Produtos")===c).map(cardHTML).join("")}</div>
+    </section>`).join("");
   CONFIG.produtos.forEach(p => renderCtrl(p.id));
 }
 function renderCtrl(id){
@@ -539,12 +556,31 @@ function buildMessage(){
   return L.join("\n");
 }
 
-function enviar(){
-  if(qtyTotal()===0) return;
+let enviando = false;
+async function enviar(){
+  if(enviando || qtyTotal()===0) return;
   if(!validate()) return;
+  if(!CONFIG.apiPedido){ toast("Pedidos online indisponíveis no momento. Fale conosco no balcão."); return; }
   saveForm();
-  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(buildMessage())}`;
-  window.open(url, "_blank", "noopener");
+  enviando = true;
+  const btn = $("#send"), label = btn.innerHTML;
+  btn.disabled = true; btn.textContent = "Abrindo WhatsApp…";
+  // abre a aba já no clique (evita bloqueio de pop-up no celular) e preenche o endereço depois
+  const win = window.open("", "_blank");
+  try{
+    const r = await fetch(CONFIG.apiPedido, {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ mensagem: buildMessage() })
+    });
+    const d = await r.json();
+    if(!r.ok || !d.url) throw new Error(d.erro || "falha");
+    if(win && !win.closed) win.location.href = d.url; else window.location.href = d.url;
+  }catch(err){
+    if(win && !win.closed) win.close();
+    toast("Não foi possível enviar agora. Tente de novo.");
+  }finally{
+    enviando = false; btn.innerHTML = label; renderSummary();
+  }
 }
 
 /* ---------- Eventos ---------- */
