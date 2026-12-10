@@ -57,7 +57,7 @@
   }
   .product:hover{transform:translateY(-3px)}
   .thumb{
-    height:140px;display:grid;place-items:center;font-size:64px;
+    aspect-ratio:1/1;display:grid;place-items:center;font-size:64px;
     background:linear-gradient(135deg,var(--brand-soft),#fff3e6);overflow:hidden
   }
   .thumb img{width:100%;height:100%;object-fit:cover}
@@ -298,14 +298,14 @@ const CONFIG = {
   // Produtos: troque nomes, descrições e preços. 'emoji' é usado quando não há 'imagem'.
   // Para usar foto: coloque o arquivo na pasta 'img' e escreva  imagem: "img/bolo.jpg"
   produtos: [
-    { id: "bolo-leite-po",     categoria: "Bolos de pote", nome: "Bolo de pote – leite em pó",   descricao: "Pote de 250 ml com bolo e recheio cremoso de leite em pó.",   preco: 8.00, unidade: "pote", emoji: "🍰", imagem: "" },
-    { id: "bolo-achocolatado", categoria: "Bolos de pote", nome: "Bolo de pote – achocolatado",  descricao: "Pote de 250 ml com bolo e recheio cremoso de achocolatado.",  preco: 8.00, unidade: "pote", emoji: "🍫", imagem: "" },
-    { id: "pudim",             categoria: "Pudim",         nome: "Pudim com calda de caramelo",  descricao: "Pudim cremoso no pote de 250 ml, com calda de caramelo.",     preco: 5.00, unidade: "pote", emoji: "🍮", imagem: "" },
-    { id: "trufa-leite-po",    categoria: "Trufas",        nome: "Trufa – leite em pó",          descricao: "Casca de chocolate com recheio de leite em pó.",              preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "" },
-    { id: "trufa-chocolate",   categoria: "Trufas",        nome: "Trufa – chocolate",            descricao: "Casca de chocolate com recheio de chocolate.",                preco: 3.00, unidade: "un",   emoji: "🍫", imagem: "" },
-    { id: "trufa-morango",     categoria: "Trufas",        nome: "Trufa – morango",              descricao: "Casca de chocolate com recheio de morango.",                  preco: 3.00, unidade: "un",   emoji: "🍓", imagem: "" },
-    { id: "trufa-maracuja",    categoria: "Trufas",        nome: "Trufa – maracujá",             descricao: "Casca de chocolate com recheio de maracujá.",                 preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "" },
-    { id: "trufa-limao",       categoria: "Trufas",        nome: "Trufa – limão",                descricao: "Casca de chocolate com recheio de limão.",                    preco: 3.00, unidade: "un",   emoji: "🍋", imagem: "" }
+    { id: "bolo-leite-po",     categoria: "Bolos de pote", nome: "Bolo de pote – leite em pó",   descricao: "Pote de 250 ml com bolo e recheio cremoso de leite em pó.",   preco: 8.00, unidade: "pote", emoji: "🍰", imagem: "img/bolo-ninho.jpg" },
+    { id: "bolo-achocolatado", categoria: "Bolos de pote", nome: "Bolo de pote – achocolatado",  descricao: "Pote de 250 ml com bolo e recheio cremoso de achocolatado.",  preco: 8.00, unidade: "pote", emoji: "🍫", imagem: "img/bolo-chocolate.jpg" },
+    { id: "pudim",             categoria: "Pudim",         nome: "Pudim com calda de caramelo",  descricao: "Pudim cremoso no pote de 250 ml, com calda de caramelo.",     preco: 5.00, unidade: "pote", emoji: "🍮", imagem: "img/pudim.jpg" },
+    { id: "trufa-leite-po",    categoria: "Trufas",        nome: "Trufa – leite em pó",          descricao: "Casca de chocolate com recheio de leite em pó.",              preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "img/trufas.jpg" },
+    { id: "trufa-chocolate",   categoria: "Trufas",        nome: "Trufa – chocolate",            descricao: "Casca de chocolate com recheio de chocolate.",                preco: 3.00, unidade: "un",   emoji: "🍫", imagem: "img/trufas.jpg" },
+    { id: "trufa-morango",     categoria: "Trufas",        nome: "Trufa – morango",              descricao: "Casca de chocolate com recheio de morango.",                  preco: 3.00, unidade: "un",   emoji: "🍓", imagem: "img/trufas.jpg" },
+    { id: "trufa-maracuja",    categoria: "Trufas",        nome: "Trufa – maracujá",             descricao: "Casca de chocolate com recheio de maracujá.",                 preco: 3.00, unidade: "un",   emoji: "🍬", imagem: "img/trufas.jpg" },
+    { id: "trufa-limao",       categoria: "Trufas",        nome: "Trufa – limão",                descricao: "Casca de chocolate com recheio de limão.",                    preco: 3.00, unidade: "un",   emoji: "🍋", imagem: "img/trufas.jpg" }
   ]
 };
 /* ===================================================================== */
