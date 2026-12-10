@@ -36,7 +36,7 @@
   .brand h1{font-family:'Fraunces',serif;font-size:clamp(26px,5vw,38px);line-height:1.1}
   .brand p{opacity:.9;margin-top:6px;font-size:15px}
   .brand .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-  .chip{background:rgba(255,255,255,.18);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500}
+  .chip{white-space:nowrap;background:rgba(255,255,255,.18);padding:5px 12px;border-radius:99px;font-size:13px;font-weight:500}
   .cart-btn{
     position:relative;background:#fff;color:var(--brand-dark);padding:12px 16px;border-radius:14px;
     font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow);flex-shrink:0
@@ -330,7 +330,7 @@ const CONFIG = {
   whatsapp: "5535997086639",
 
   enderecoLoja: "Rua Miguel Dias Vilela, 146 – Dr. Luiz Renno Mendes, Santa Rita do Sapucaí/MG – CEP 37539-266",
-  horario: "",                      // ex.: "Seg a Sáb: 8h às 18h" (vazio = não mostra)
+  horario: "Seg a Dom: 8h às 20h",  // (vazio = não mostra)
   tempoEntrega: "",                 // ex.: "40 a 60 min"      (vazio = não mostra)
   taxaEntrega: 10.00,               // valor da entrega via motoboy
   entregaGratisAcima: 0,            // frete grátis a partir deste subtotal (0 = desativado)
