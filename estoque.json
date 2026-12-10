@@ -1,0 +1,11 @@
+{
+  "_ajuda": "Disponibilidade do dia. Troque null pela quantidade que você tem hoje. 0 = esgotado. null = sem limite. Salve (Commit) e em cerca de 1 minuto o site atualiza.",
+  "bolo-leite-po": null,
+  "bolo-achocolatado": null,
+  "pudim": null,
+  "trufa-leite-po": null,
+  "trufa-chocolate": null,
+  "trufa-morango": null,
+  "trufa-maracuja": null,
+  "trufa-limao": null
+}

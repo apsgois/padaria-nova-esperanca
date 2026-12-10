@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#b45f2b">
 <title>Padaria Nova Esperança – Peça online</title>
 <meta name="description" content="Faça seu pedido online e receba em casa ou retire na padaria.">
@@ -156,6 +156,50 @@
   }
   .toast.show{transform:translate(-50%,0)}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 120px}
+
+  /* ---------- Disponibilidade ---------- */
+  .stock{font-size:12px;font-weight:600;color:var(--danger);min-height:0}
+  .stock:empty{display:none}
+  .product.soldout .thumb{filter:grayscale(1);opacity:.5}
+  .product.soldout .p-name,.product.soldout .price{opacity:.55}
+  .add:disabled{background:#c9c2ba;cursor:not-allowed}
+  .stepper button:disabled{opacity:.3;cursor:not-allowed}
+  .stepper button:disabled:hover{background:none}
+
+  /* ---------- Itens do carrinho ---------- */
+  .item{display:grid;grid-template-columns:52px 1fr auto;grid-template-areas:"em info sub" "em step step";gap:4px 12px;align-items:center}
+  .item .em{grid-area:em;align-self:start;width:52px;height:52px}
+  .item .info{grid-area:info}
+  .item .sub{grid-area:sub;min-width:0}
+  .item .stepper{grid-area:step;justify-self:start}
+
+  /* ---------- Celular ---------- */
+  .drawer{height:100%;height:100dvh}
+  .d-foot{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .float-bar{bottom:calc(16px + env(safe-area-inset-bottom))}
+  @media (max-width:640px){
+    header.hero{padding:20px 16px 52px}
+    .cart-btn{padding:10px 13px}
+    main{padding:0 12px 130px}
+    .section-title{font-size:20px;margin-bottom:10px}
+    .catalog-section + .catalog-section{margin-top:22px}
+    .grid{grid-template-columns:1fr;gap:10px}
+    .product{flex-direction:row;align-items:stretch;border-radius:16px}
+    .product:hover{transform:none}
+    .thumb{position:relative;width:118px;flex:none;aspect-ratio:auto;height:auto;align-self:stretch;min-height:118px;font-size:44px}
+    .thumb img{position:absolute;inset:0;width:100%;height:100%}
+    .p-body{padding:11px 12px;gap:3px;min-width:0}
+    .p-name{font-size:15px;line-height:1.25}
+    .p-desc{font-size:12.5px;flex:0 0 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .p-foot{margin-top:auto;padding-top:6px}
+    .price{font-size:16px}
+    .add{padding:9px 14px}
+    .stepper button{width:40px;height:38px}
+    .d-head{padding:14px 16px}
+    .d-body{padding:14px 16px 20px}
+    .d-foot{padding-left:16px;padding-right:16px}
+  }
+  @media (max-width:360px){ .thumb{width:98px} .options{gap:8px} }
 </style>
 </head>
 
@@ -175,7 +219,7 @@
 </header>
 
 <main>
-  <div id="catalog"></div>
+  <div id="catalog"><p style="text-align:center;color:var(--muted);padding:30px 0">Carregando cardápio…</p></div>
 </main>
 
 <footer id="footer"></footer>
@@ -221,11 +265,8 @@
 
       <fieldset id="boxEntrega">
         <legend>Endereço de entrega</legend>
-        <div class="row r-3-1">
-          <div class="field" data-f="cep"><label for="cep">CEP (opcional)</label>
-            <input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div>
-          <div class="field"><label>&nbsp;</label><input disabled placeholder="Busca automática" style="background:#f3ece3;border-color:var(--line)"></div>
-        </div>
+        <div class="field" data-f="cep"><label for="cep">CEP (opcional – preenche a rua sozinho)</label>
+          <input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"></div>
         <div class="field" data-f="rua"><label for="rua">Rua / Avenida</label>
           <input id="rua" autocomplete="address-line1" placeholder="Nome da rua"></div>
         <div class="row">
@@ -333,6 +374,35 @@ function frete(){
 const total = () => subtotal() + frete();
 const save = () => { try{ localStorage.setItem(STORE_KEY, JSON.stringify(cart)); }catch(e){} };
 
+/* ---------- Disponibilidade do dia (arquivo estoque.json) ---------- */
+let estoque = {};   // id -> quantidade disponível; ausente/null = sem limite; 0 = esgotado
+function limite(id){
+  const v = estoque[id];
+  if(v===undefined || v===null || v==="") return Infinity;
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) ? Math.max(0, n) : Infinity;
+}
+async function loadEstoque(){
+  try{
+    const r = await fetch("estoque.json?v=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(d && typeof d==="object" && !Array.isArray(d)) estoque = d;
+  }catch(e){ /* sem arquivo ou sem internet: sem limites */ }
+}
+function applyEstoque(){
+  let ajustou = false;
+  Object.keys(cart).forEach(id => {
+    const lim = limite(id);
+    if(cart[id] > lim){ ajustou = true; if(lim===0) delete cart[id]; else cart[id] = lim; }
+  });
+  if(ajustou){ save(); toast("Ajustamos seu carrinho conforme a disponibilidade de hoje."); }
+}
+function stepperHTML(id,q){
+  const max = q >= limite(id);
+  return `<div class="stepper"><button data-dec="${id}" aria-label="Diminuir">−</button><span>${q}</span><button data-add="${id}" aria-label="Aumentar" ${max?"disabled":""}>+</button></div>`;
+}
+
 /* ---------- Cabeçalho / rodapé ---------- */
 function initShop(){
   document.title = CONFIG.nome + " – Peça online";
@@ -354,13 +424,13 @@ function thumbHTML(p){
 }
 function cardHTML(p){
   return `
-    <article class="product">
+    <article class="product" data-card="${p.id}">
       <div class="thumb">${thumbHTML(p)}</div>
       <div class="p-body">
         <div class="p-name">${p.nome}</div>
         <div class="p-desc">${p.descricao}</div>
         <div class="p-foot">
-          <div class="price">${brl(p.preco)} <small>/ ${p.unidade}</small></div>
+          <div><div class="price">${brl(p.preco)} <small>/ ${p.unidade}</small></div><div class="stock" data-hint="${p.id}"></div></div>
           <div data-ctrl="${p.id}"></div>
         </div>
       </div>
@@ -378,14 +448,18 @@ function renderGrid(){
 }
 function renderCtrl(id){
   const box = $(`[data-ctrl="${id}"]`); if(!box) return;
-  const q = cart[id]||0;
-  box.innerHTML = q===0
-    ? `<button class="add" data-add="${id}">Adicionar</button>`
-    : `<div class="stepper"><button data-dec="${id}" aria-label="Diminuir">−</button><span>${q}</span><button data-add="${id}" aria-label="Aumentar">+</button></div>`;
+  const q = cart[id]||0, lim = limite(id);
+  const card = $(`[data-card="${id}"]`); if(card) card.classList.toggle("soldout", lim===0);
+  const hint = $(`[data-hint="${id}"]`);
+  if(hint) hint.textContent = (lim>0 && lim<=5) ? (lim===1 ? "Resta 1" : `Restam ${lim}`) : "";
+  if(lim===0) box.innerHTML = `<button class="add" disabled>Esgotado</button>`;
+  else box.innerHTML = q===0 ? `<button class="add" data-add="${id}">Adicionar</button>` : stepperHTML(id,q);
 }
 
 /* ---------- Carrinho ---------- */
 function change(id, d){
+  const lim = limite(id);
+  if(d>0 && (cart[id]||0) >= lim){ toast(lim===0 ? "Produto esgotado hoje." : `Só temos ${lim} disponível(is) hoje.`); return; }
   const q = Math.max(0, (cart[id]||0) + d);
   if(q===0) delete cart[id]; else cart[id]=q;
   save(); refresh();
@@ -415,7 +489,7 @@ function renderDrawer(){
     return `<div class="item">
       <div class="em">${thumbHTML(p)}</div>
       <div class="info"><b>${p.nome}</b><span>${brl(p.preco)} / ${p.unidade}</span></div>
-      <div class="stepper"><button data-dec="${id}" aria-label="Diminuir">−</button><span>${q}</span><button data-add="${id}" aria-label="Aumentar">+</button></div>
+      ${stepperHTML(id,q)}
       <div class="sub">${brl(p.preco*q)}</div>
     </div>`;
   }).join("");
@@ -587,7 +661,11 @@ $("#send").addEventListener("click", enviar);
 $("#clearCart").addEventListener("click", () => { if(confirm("Esvaziar o carrinho?")){ cart={}; save(); refresh(); } });
 
 /* ---------- Início ---------- */
-initShop(); loadForm(); renderGrid(); toggleTipo(); toggleTroco(); refresh();
+initShop(); loadForm(); toggleTipo(); toggleTroco();
+// espera (no máx. 2,5 s) a disponibilidade do dia antes de mostrar o cardápio
+Promise.race([loadEstoque(), new Promise(r => setTimeout(r, 2500))]).then(() => {
+  applyEstoque(); renderGrid(); refresh();
+});
 </script>
 </body>
 </html>
