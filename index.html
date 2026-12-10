@@ -324,7 +324,7 @@
    ===================================================================== */
 const CONFIG = {
   nome: "Padaria Nova Esperança",
-  slogan: "Bolos de pote, pudins e trufas – faça seu pedido online 🍫",
+  slogan: "",                       // subtítulo abaixo do nome (vazio = não mostra)
 
   // WhatsApp que recebe os pedidos: 55 + DDD + número, só dígitos (ex.: 5535999999999)
   whatsapp: "5535997086639",
@@ -407,7 +407,7 @@ function stepperHTML(id,q){
 function initShop(){
   document.title = CONFIG.nome + " – Peça online";
   $("#shopName").textContent = CONFIG.nome;
-  $("#shopTagline").textContent = CONFIG.slogan;
+  $("#shopTagline").textContent = CONFIG.slogan; $("#shopTagline").hidden = !CONFIG.slogan;
   const chips = [];
   if(CONFIG.horario) chips.push("🕒 " + CONFIG.horario);
   if(CONFIG.tempoEntrega) chips.push("🛵 Entrega em " + CONFIG.tempoEntrega);
